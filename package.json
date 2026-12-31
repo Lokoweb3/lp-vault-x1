@@ -9,6 +9,7 @@
     "build": "cargo-build-sbf --manifest-path programs/lp_lock_nft/Cargo.toml --sbf-out-dir target/deploy",
     "build:testnet": "cargo-build-sbf --manifest-path programs/lp_lock_nft/Cargo.toml --features testnet --sbf-out-dir target/deploy-testnet",
     "test:rust": "cargo test --manifest-path programs/lp_lock_nft/Cargo.toml",
+    "test:unit": "tsx tests/earnings.test.ts",
     "test:e2e": "tsx tests/e2e-local.ts",
     "typecheck": "tsc --noEmit",
     "lp-lock": "tsx cli/lp-lock.ts",

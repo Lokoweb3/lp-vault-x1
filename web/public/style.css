@@ -152,6 +152,17 @@ h2 { font-size: 1.2rem; margin: 0; letter-spacing: -.01em; }
 .term-bar { height: 6px; border-radius: 99px; background: var(--line); margin: .5rem 0 .2rem; overflow: hidden; }
 .term-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8a6420, var(--gold-2)); }
 .term-meta { display: flex; justify-content: space-between; gap: .5rem; font: .75rem var(--mono); color: var(--dim); }
+.earn { margin: .8rem 0 .2rem; padding: .7rem .85rem; border-radius: 12px; border: 1px solid rgba(212, 169, 79, .3); background: linear-gradient(135deg, rgba(212, 169, 79, .09), rgba(212, 169, 79, .02)); }
+.earn-head { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.earn-label { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.earn-pct { color: var(--gold-2); font-size: 1.35rem; font-weight: 600; }
+.earn-bar { display: flex; height: 10px; border-radius: 99px; background: var(--line); margin: .45rem 0 .4rem; overflow: hidden; }
+.earn-bar > i { display: block; height: 100%; }
+.earn-bar > .claimed, .earn-legend .k.claimed::before { background: var(--gold); }
+.earn-bar > .ready, .earn-legend .k.ready::before { background: repeating-linear-gradient(135deg, var(--gold-2) 0 5px, #a57c2c 5px 10px); }
+.earn-legend { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font: .75rem var(--mono); color: var(--muted); }
+.earn-legend .k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: .35rem; }
+.earn-amounts { color: var(--dim); font-size: .78rem; margin-top: .3rem; overflow-wrap: anywhere; }
 .lock dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .9rem; margin: .7rem 0 .9rem; font-size: .88rem; }
 .lock dt { color: var(--dim); }
 .lock dd { margin: 0; font-family: var(--mono); }
