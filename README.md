@@ -100,6 +100,7 @@ Builds use the same `Cargo.lock` as x1-reflection-token's `lp-locker` (anchor 0.
 
 ```bash
 npm run test:rust        # reward maths
+npm run test:unit        # the "earned on deposit" figures on a vault card
 npm run typecheck
 ```
 

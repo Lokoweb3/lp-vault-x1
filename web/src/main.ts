@@ -8,7 +8,7 @@ import { Connection, Keypair, PublicKey, TransactionInstruction } from "@solana/
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, unpackAccount, unpackMint } from "@solana/spl-token";
 import { Network, Pool, XDEX_PROGRAM, poolAuthority, poolByLpMint, readPool } from "../../client/xdex.js";
 import {
-  Lock, buildClaimRewards, buildLockLp, buildUnlock, getLock, listLocks, locksHeldBy, nftHolder, quoteRewards,
+  Lock, buildClaimRewards, buildLockLp, buildUnlock, earnings, getLock, listLocks, locksHeldBy, nftHolder, quoteRewards,
 } from "../../client/lp-lock-nft.js";
 import { nftMetadata, tokenLabel } from "../../client/tokens.js";
 import { SimulationError, prepareTx, sendAndConfirmRaw } from "../../client/tx.js";
@@ -445,12 +445,30 @@ async function lockCard(lock: Lock, viewer: string | null) {
   const total = Math.max(1, lock.unlockAt - lock.lockedAt);
   const pct = Math.min(100, Math.max(0, ((now - lock.lockedAt) / total) * 100));
   const bar = el("div", { class: "term-bar" }, el("i", { style: `width:${pct.toFixed(1)}%` }));
+  // Earned against the deposit: one bar, split into what was claimed and what is waiting.
+  const e = earnings(q, now);
+  const pctText = (v: number) => `${v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 2 : 1 })}%`;
+  const claimedW = e.percent > 0 ? e.claimedShare : 0;
+  const earn = el("div", { class: "earn" },
+    el("div", { class: "earn-head" }, el("span", { class: "earn-label" }, "Earned on deposit"),
+      el("span", { class: "earn-pct mono" }, `${e.percent > 0 ? "+" : ""}${pctText(e.percent)}`)),
+    el("div", { class: "earn-bar", role: "img", "aria-label": `Earned ${pctText(e.percent)} of the deposit, ${pctText(e.claimedShare)} of it claimed` },
+      el("i", { class: "claimed", style: `width:${claimedW.toFixed(2)}%` }),
+      el("i", { class: "ready", style: `width:${(e.percent > 0 ? 100 - claimedW : 0).toFixed(2)}%` })),
+    el("div", { class: "earn-legend" },
+      el("span", { class: "k claimed" }, `Claimed ${pctText((e.percent * e.claimedShare) / 100)}`),
+      el("span", { class: "k ready" }, `Ready ${pctText((e.percent * (100 - e.claimedShare)) / 100)}`),
+      el("span", {}, e.yearlyPercent === null ? "Yearly rate after day one" : `≈ ${pctText(e.yearlyPercent)} a year`)),
+    el("div", { class: "earn-amounts mono", title: "Fees earned so far, claimed and waiting, at today's pool prices" },
+      `≈ ${amounts(e.earned)} earned on ${amounts(e.deposit)}`),
+  );
   const card = el("div", { class: "lock" }, img, el("div", {},
     el("h3", {}, md?.name || `${pair} LP Vault`,
       el("span", { class: `badge ${ended ? "open" : "sealed"}` }, ended ? "Matured" : `Sealed · ${countdown(lock.unlockAt)}`)),
     bar,
     el("div", { class: "term-meta" }, el("span", {}, `Opened ${new Date(lock.lockedAt * 1000).toLocaleDateString()}`),
       el("span", { title: when(lock.unlockAt) }, `${ended ? "Matured" : "Matures"} ${new Date(lock.unlockAt * 1000).toLocaleDateString()}`)),
+    earn,
     el("dl", {},
       el("dt", {}, "Deposit"), el("dd", {}, `${fmt(q.lpInVault, pool.lpDecimals)} LP · ${Number((q.lpInVault * 1_000_000n) / pool.lpSupply) / 10_000}% of pool`),
       el("dt", {}, "Value now"), el("dd", {}, `≈ ${amounts(q.lockedValue)}`),

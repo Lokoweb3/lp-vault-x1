@@ -167,6 +167,44 @@ export async function quoteRewards(
   return { lock, state, lpInVault, feeLp, out, min, lockedValue };
 }
 
+export interface Earnings {
+  /** Fee LP already claimed, and fee LP waiting in the vault. */
+  claimedLp: bigint;
+  readyLp: bigint;
+  /** The deposit (principal) expressed in today's LP tokens. */
+  depositLp: bigint;
+  /** Everything earned so far, and the deposit, as pool tokens at today's reserves. */
+  earned: [bigint, bigint];
+  deposit: [bigint, bigint];
+  /** Earned as a percentage of the deposit. */
+  percent: number;
+  /** `percent` scaled to a year; null until the vault is a day old. */
+  yearlyPercent: number | null;
+  /** Share of the earned total that is already claimed, 0 to 100. */
+  claimedShare: number;
+}
+
+/**
+ * How much a vault has earned against its deposit, for display only. Fees are counted in LP
+ * tokens (claimed plus waiting) and valued at today's reserves, so fees claimed long ago read a
+ * touch high; token amounts ignore any Token-2022 transfer fee.
+ */
+export function earnings(q: RewardQuote, nowSeconds: number): Earnings {
+  const { pool, reserves } = q.state;
+  const sqrtK = isqrt(reserves[0] * reserves[1]);
+  const claimedLp = q.lock.feeLpClaimed, readyLp = q.feeLp;
+  const earnedLp = claimedLp + readyLp;
+  const depositLp = sqrtK > 0n ? (q.lock.principal * pool.lpSupply) / sqrtK : 0n;
+  const tokens = (lp: bigint) => reserves.map((r) => (pool.lpSupply > 0n ? (lp * r) / pool.lpSupply : 0n)) as [bigint, bigint];
+  const percent = depositLp > 0n ? Number((earnedLp * 100_000_000n) / depositLp) / 1_000_000 : 0;
+  const age = nowSeconds - q.lock.lockedAt;
+  return {
+    claimedLp, readyLp, depositLp, earned: tokens(earnedLp), deposit: tokens(depositLp), percent,
+    yearlyPercent: age >= 86_400 ? (percent * 31_536_000) / age : null,
+    claimedShare: earnedLp > 0n ? Number((claimedLp * 10_000n) / earnedLp) / 100 : 0,
+  };
+}
+
 // ---------- Instruction builders ----------
 
 const borshString = (s: string) => {
